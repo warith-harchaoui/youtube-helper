@@ -72,6 +72,7 @@ def _dumps(obj: object) -> str:
 
 
 @click.group(
+    epilog="⭐️ on GitHub: https://github.com/warith-harchaoui/youtube-helper",
     context_settings={"help_option_names": ["-h", "--help"], "max_content_width": 100},
 )
 # ``-v`` is already ``--verbose`` on most subcommands, hence the capital ``-V``.

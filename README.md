@@ -18,6 +18,8 @@
 
 YouTube Helper is a Python library of utility functions for downloading videos, audio and thumbnails from platforms like YouTube, Vimeo and DailyMotion.
 
+Drop a [⭐️](https://github.com/warith-harchaoui/youtube-helper) on GitHub if my help deserves it.
+
 The fetching itself goes through `yt-dlp`, an open-source tool that already knows how to talk to hundreds of video sites, each with its own quirks. youtube-helper wraps it in one consistent Python interface, so you never have to learn those quirks yourself.
 
 It also covers the post-processing: converting or merging media files with `ffmpeg`, the standard command-line tool for reading, converting and combining audio and video.
