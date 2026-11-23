@@ -30,6 +30,7 @@ Author:
 
 from __future__ import annotations
 
+import logging
 import re
 from collections.abc import Iterable
 from datetime import datetime, timezone
@@ -38,13 +39,14 @@ from typing import Any
 
 # os_helper is the suite-wide logging surface (osh.debug / warning / …),
 # used here instead of stdlib logging so verbosity stays centrally managed.
-import os_helper as osh
 import yt_dlp
 
 # Same normal -> browser-UA -> Tor fallback chain main.py's downloads use, for
 # the same reason: a blocked/rate-limited request is just as likely on a
 # metadata-only call as on a download.
 from .main import _SOCKET_TIMEOUT, _run_ytdlp
+
+logger = logging.getLogger(__name__)
 
 # ─── Internal helpers ────────────────────────────────────────────────────────
 
@@ -267,7 +269,7 @@ def channel_videos(
         except yt_dlp.utils.DownloadError as e:  # noqa: BLE001
             # Not every channel has every tab — "This channel does not have a
             # videos tab" is the normal answer for a Shorts-only creator.
-            osh.debug("youtube-helper: no listing at %s (%s)", listing_url, e)
+            logger.debug("youtube-helper: no listing at %s (%s)", listing_url, e)
             continue
         entries.extend(entry for entry in (page.get("entries") or []) if entry)
 
@@ -289,7 +291,7 @@ def channel_videos(
                 lambda ydl, video_url=video_url: ydl.extract_info(video_url, download=False),
             )
         except yt_dlp.utils.DownloadError as e:  # noqa: BLE001
-            osh.debug("youtube-helper: skip %s (%s)", video_url, e)
+            logger.debug("youtube-helper: skip %s (%s)", video_url, e)
             continue
         if not meta:
             continue
@@ -456,7 +458,7 @@ def ensure_recent_ytdlp(min_version: str | None = None) -> str:
             installed = tuple(int(x) for x in re.findall(r"\d+", version_str)[:3])
             wanted = tuple(int(x) for x in re.findall(r"\d+", min_version)[:3])
             if installed < wanted:
-                osh.warning(
+                logger.warning(
                     "youtube-helper: yt-dlp %s is older than %s — consider `pip install -U yt-dlp`.",
                     version_str,
                     min_version,

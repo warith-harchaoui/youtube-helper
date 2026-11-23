@@ -27,6 +27,7 @@ Project maintainers.
 from __future__ import annotations
 
 import glob
+import logging
 import os
 from collections.abc import Callable, Sequence
 from typing import Any
@@ -36,6 +37,8 @@ import os_helper as osh
 import video_helper as vh
 import yt_dlp
 from PIL import Image
+
+logger = logging.getLogger(__name__)
 
 # Fallback #1: a fully-populated, up-to-date desktop browser User-Agent (Chrome
 # on Windows), used to look less like a bare script when the site rejects the
@@ -430,7 +433,7 @@ def _run_ytdlp(
             last_error = e
             if attempt + 1 < len(variants):
                 next_label = variants[attempt + 1][0]
-                osh.info(f"yt-dlp failed with {label}; retrying with {next_label}")
+                logger.info(f"yt-dlp failed with {label}; retrying with {next_label}")
     raise last_error
 
 
@@ -501,8 +504,8 @@ def video_url_meta_data(url: str) -> dict:
     t = description.split("\n")
     t = "\n".join(t[:3])
 
-    osh.info(f"Title:\n\t{title}")
-    osh.info(f"Description (beginning):\n\t{t}")
+    logger.info(f"Title:\n\t{title}")
+    logger.info(f"Description (beginning):\n\t{t}")
 
     return res
 
@@ -527,19 +530,19 @@ def is_valid_video_url(url: str) -> bool:
     if the URL points to a valid video.
     """
     if osh.emptystring(url):
-        osh.info("Video url is empty")
+        logger.info("Video url is empty")
         return False
 
     if not (osh.is_working_url(url)):
-        osh.info(f"Video URL is invalid (URL not working):\n\t{url}")
+        logger.info(f"Video URL is invalid (URL not working):\n\t{url}")
         return False
 
     meta = _aux_ytdlp_meta_data(url)
     if meta:
-        osh.info(f"yt-dlp metadata extraction is successful for {url}")
+        logger.info(f"yt-dlp metadata extraction is successful for {url}")
         return True
 
-    osh.info(f"yt-dlp metadata extraction failed for {url}")
+    logger.info(f"yt-dlp metadata extraction failed for {url}")
     return False
 
 
@@ -572,10 +575,10 @@ def download_thumbnail(url: str, output_path: str = None) -> str:
         output_path = osh.relative2absolute_path(output_path)
 
     if osh.file_exists(output_path):
-        osh.info(f"Thumbnail already exists:\n\t{output_path}")
+        logger.info(f"Thumbnail already exists:\n\t{output_path}")
         return output_path
 
-    osh.info(f"Downloading thumbnail of video:\n\t{url} to:\n\t{output_path}")
+    logger.info(f"Downloading thumbnail of video:\n\t{url} to:\n\t{output_path}")
 
     # Extract folder, basename, and thumbnail format from the output path
     folder, basename, thumb_format = osh.folder_name_ext(osh.relative2absolute_path(output_path))
@@ -615,7 +618,7 @@ def download_thumbnail(url: str, output_path: str = None) -> str:
             osh.copyfile(thumb_file, output_path)
 
     osh.checkfile(output_path, msg=f"Failed to download thumbnail to {output_path} from {url}")
-    osh.info(f"Successful download thumbnail to {output_path} from {url}")
+    logger.info(f"Successful download thumbnail to {output_path} from {url}")
 
     return output_path
 
@@ -654,10 +657,10 @@ def download_audio(url: str, output_path: str = None, target_sample_rate: int = 
         output_path = osh.relative2absolute_path(output_path)
 
     if osh.file_exists(output_path) and ah.is_valid_audio_file(output_path):
-        osh.info(f"Audio already exists:\n\t{output_path}")
+        logger.info(f"Audio already exists:\n\t{output_path}")
         return output_path
 
-    osh.info(f"Downloading audio from:\n\t{url} to:\n\t{output_path}")
+    logger.info(f"Downloading audio from:\n\t{url} to:\n\t{output_path}")
     assert osh.is_working_url(url), f"Invalid video URL:\n\t{url}"
 
     # Extract folder, basename, and format from the output path
@@ -697,7 +700,7 @@ def download_audio(url: str, output_path: str = None, target_sample_rate: int = 
             osh.copyfile(received_file, output_path)
 
     assert ah.is_valid_audio_file(output_path), f"Failed to save audio to {output_path} for {url}"
-    osh.info(f"Audio saved to {output_path}")
+    logger.info(f"Audio saved to {output_path}")
 
     return output_path
 
@@ -740,10 +743,10 @@ def download_video(url: str, output_path: str = None, max_height: int | str | No
         output_path = osh.relative2absolute_path(output_path)
 
     if osh.file_exists(output_path) and vh.is_valid_video_file(output_path):
-        osh.info(f"Video already exists:\n\t{output_path}")
+        logger.info(f"Video already exists:\n\t{output_path}")
         return output_path
 
-    osh.info(f"Downloading video from:\n\t{url} to:\n\t{output_path}")
+    logger.info(f"Downloading video from:\n\t{url} to:\n\t{output_path}")
 
     assert osh.is_working_url(url), f"Invalid video URL:\n\t{url}"
 
@@ -792,6 +795,6 @@ def download_video(url: str, output_path: str = None, max_height: int | str | No
         msg=f"Failed to save video to {output_path} from {url}",
     )
 
-    osh.info(f"Successfully downloaded video from\n\t{url} to\n\t{output_path}")
+    logger.info(f"Successfully downloaded video from\n\t{url} to\n\t{output_path}")
 
     return output_path

@@ -30,12 +30,11 @@ Warith HARCHAOUI — https://linkedin.com/in/warith-harchaoui
 
 from __future__ import annotations
 
+import logging
 from typing import Any, Literal, TypedDict
 
 # os_helper is the suite-wide logging surface (osh.info / warning / …),
 # used here instead of stdlib logging so verbosity stays centrally managed.
-import os_helper as osh
-
 # _run_ytdlp is main.py's browser-UA / cookies-from-browser / Tor retry
 # chain (see its docstring and the "Download resilience" README section).
 # Reused here rather than re-implemented so resolve_direct_url /
@@ -43,6 +42,8 @@ import os_helper as osh
 # video_url_meta_data / download_video / download_audio / download_thumbnail
 # instead of a bare single-shot YoutubeDL call with no fallback at all.
 from .main import _run_ytdlp
+
+logger = logging.getLogger(__name__)
 
 
 class DirectMediaURL(TypedDict):
@@ -536,7 +537,7 @@ def pick_video_stream(
 
     # yt-dlp orders best last in `formats`; list_video_streams preserves that.
     chosen = matching[-1]
-    osh.info(
+    logger.info(
         "youtube-helper: picked %s (%dx%d %s %s @ %.0ffps, ~%.0f kbps) from %d candidate(s)",
         chosen["format_id"],
         chosen["width"],
