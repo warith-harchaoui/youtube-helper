@@ -206,6 +206,31 @@ def _channel_listing_urls(url: str, include_shorts: bool, include_lives: bool) -
     return urls
 
 
+def _followers_from_latest_video(url: str, verbose: bool = False) -> int | None:
+    """The subscriber count read on the channel's latest video, or None.
+
+    Since December 2026 YouTube leaves the count off the channel page that
+    yt-dlp reads, while every watch page still carries it, so ``channel_info``
+    reported 0 subscribers for any channel. Two more requests (the videos tab
+    cut to one entry, then that video) bring it back. Outside a bare YouTube
+    channel URL nothing is tried.
+    """
+    if not _YT_CHANNEL_ROOT.match(url):
+        return None
+    listing = _run_ytdlp(
+        _minimal_options(verbose=verbose, extract_flat="in_playlist", playlistend=1),
+        lambda ydl: ydl.extract_info(url.rstrip("/") + "/videos", download=False),
+    )
+    entries = [e for e in (listing or {}).get("entries") or [] if e and e.get("url")]
+    if not entries:
+        return None
+    video = _run_ytdlp(
+        _minimal_options(verbose=verbose),
+        lambda ydl: ydl.extract_info(entries[0]["url"], download=False),
+    )
+    return (video or {}).get("channel_follower_count")
+
+
 # ─── Public — channel-level ──────────────────────────────────────────────────
 
 
@@ -220,6 +245,8 @@ def channel_info(url: str, verbose: bool = False) -> dict[str, Any]:
     meta = _run_ytdlp(options, lambda ydl: ydl.extract_info(url, download=False))
     if not meta:
         return {}
+    if meta.get("channel_follower_count") is None:
+        meta["channel_follower_count"] = _followers_from_latest_video(url, verbose)
     return {
         "id": meta.get("channel_id") or meta.get("id"),
         "url": meta.get("channel_url") or meta.get("webpage_url") or url,

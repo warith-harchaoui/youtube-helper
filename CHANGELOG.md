@@ -20,6 +20,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- **`channel_info` reports subscribers again.** Since December 2026 the channel page that yt-dlp reads carries no subscriber count, so every channel came back with `follower_count` 0. When the page lacks it, the count is read on the channel's latest video (two more requests, YouTube channel URLs only).
 - **`--help` survives a redirected Windows console.** Redirected on Windows (`--help > help.txt`, a CI log), stdout takes the cp1252 code page, which has neither ⭐️ nor →, so the last line of the help killed the command with a `UnicodeEncodeError`. stdout and stderr now print `?` for a character the code page lacks; a test replays the `--help` of each console script on a cp1252 stream.
 
 ## [2.7.3] - 2026-11-15
