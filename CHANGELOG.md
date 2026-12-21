@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- **Subtitles no longer come back as HTTP 429.** Without curl_cffi, yt-dlp cannot present itself as a real browser, so YouTube refused every subtitle download, the first one included. The dependency is now `yt-dlp[curl-cffi]`, in pyproject.toml and requirements.txt. `ytdlp-version` warns when curl_cffi is missing. Two tests check the warning without the network.
+
 ## [2.8.0] - 2026-12-07
 
 ### Added

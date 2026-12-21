@@ -31,7 +31,9 @@ dependencies = [
     "os-helper>=2.6.0,<5",
     "audio-helper>=2.0.0,<3",
     "video-helper>=2.0.0,<3",
-    "yt-dlp>=2024.12.23",
+    # curl_cffi lets yt-dlp present itself as a real browser: without it YouTube
+    # answers 429 to the very first subtitle request (seen on 2026-12-21).
+    "yt-dlp[curl-cffi]>=2024.12.23",
     "ffmpeg-python>=0.2.0,<0.3.0",
     "pillow>=10,<12",
     # The command line is the only CLI surface now, so click is core, not optional.

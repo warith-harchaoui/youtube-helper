@@ -30,6 +30,7 @@ Author:
 
 from __future__ import annotations
 
+import importlib.util
 import logging
 import re
 from collections.abc import Iterable
@@ -492,4 +493,11 @@ def ensure_recent_ytdlp(min_version: str | None = None) -> str:
                 )
         except (ValueError, TypeError):
             pass
+    if importlib.util.find_spec("curl_cffi") is None:
+        # Without curl_cffi yt-dlp cannot impersonate a browser, and YouTube
+        # refuses subtitles with a 429 on the very first request.
+        logger.warning(
+            "youtube-helper: curl_cffi is missing, YouTube will refuse subtitles (HTTP 429) — "
+            '`pip install -U "yt-dlp[curl-cffi]"`.'
+        )
     return version_str

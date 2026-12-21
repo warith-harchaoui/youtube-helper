@@ -14,7 +14,7 @@ audio-helper>=2.0.0,<3
 video-helper>=2.0.0,<3
 # --- Core runtime ---------------------------------------------------------
 click>=8.1,<9
-yt-dlp>=2024.12.23
+yt-dlp[curl-cffi]>=2024.12.23
 ffmpeg-python>=0.2.0,<0.3.0
 pillow>=10,<12
 PySocks>=1.7,<2
