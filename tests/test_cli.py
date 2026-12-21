@@ -122,3 +122,16 @@ def test_main_prints_clean_error_on_a_real_library_exception(capsys):
     assert exc.value.code == 1
     err = capsys.readouterr().err
     assert "Error:" in err and "Invalid URL" in err
+
+
+def test_subtitles_exits_nonzero_when_nothing_was_written(monkeypatch, tmp_path):
+    """A refused download writes no file: the command must say so through its exit code."""
+    from youtube_helper import cli as cli_module
+
+    monkeypatch.setattr(cli_module, "video_subtitles", lambda **kwargs: {})
+    result = CliRunner().invoke(
+        cli_module.cli,
+        ["subtitles", "--url", "https://www.youtube.com/watch?v=x", "--output-dir", str(tmp_path)],
+    )
+    assert result.exit_code == 1
+    assert "no subtitles were written" in result.output

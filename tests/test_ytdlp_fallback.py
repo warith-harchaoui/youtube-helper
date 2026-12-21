@@ -340,3 +340,14 @@ def test_the_requested_tabs_are_the_ones_walked():
 def test_anything_already_specific_is_left_alone(already_specific):
     """Tabs, playlists and non-YouTube creator pages are walkable as they are."""
     assert b._channel_listing_urls(already_specific, True, True) == [already_specific]
+
+
+def test_run_ytdlp_pauses_between_rungs(monkeypatch: pytest.MonkeyPatch):
+    """A refused rung is followed by a randomized pause before the next request."""
+    pauses: list[float] = []
+    monkeypatch.setattr(m, "_FALLBACK_PAUSE_S", (1.5, 4.0))
+    monkeypatch.setattr(m.time, "sleep", pauses.append)
+    monkeypatch.setattr(m.yt_dlp, "YoutubeDL", _fake_ydl_class([], 0))
+    m._run_ytdlp(m.default_ytdlp_options(), _counting_action(fail_count=2))
+    assert len(pauses) == 2
+    assert all(1.5 <= p <= 4.0 for p in pauses)

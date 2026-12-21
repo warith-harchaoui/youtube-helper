@@ -368,17 +368,17 @@ def subtitles(
     url: str, output_dir: str, langs: tuple[str, ...], auto_only: bool, verbose: bool
 ) -> None:
     """Download subtitles (auto or manual) for a video into a folder."""
-    click.echo(
-        _dumps(
-            video_subtitles(
-                url=url,
-                output_dir=output_dir,
-                langs=tuple(langs),
-                auto_only=auto_only,
-                verbose=verbose,
-            )
-        )
+    found = video_subtitles(
+        url=url,
+        output_dir=output_dir,
+        langs=tuple(langs),
+        auto_only=auto_only,
+        verbose=verbose,
     )
+    click.echo(_dumps(found))
+    if not found:
+        # A refused download (HTTP 429) leaves no file: a script must see it failed.
+        raise click.ClickException("no subtitles were written")
 
 
 # ---------------------------------------------------------------------------

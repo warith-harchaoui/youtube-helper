@@ -10,6 +10,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Fixed
 
 - **Subtitles no longer come back as HTTP 429.** Without curl_cffi, yt-dlp cannot present itself as a real browser, so YouTube refused every subtitle download, the first one included. The dependency is now `yt-dlp[curl-cffi]`, in pyproject.toml and requirements.txt. `ytdlp-version` warns when curl_cffi is missing. Two tests check the warning without the network.
+- **No burst of requests after a refusal.** The fallback ladder (browser User-Agent, other clients, cookies, Tor) fired its rungs back to back: one subtitle refused by YouTube cost five requests in a few seconds. A pause drawn between 1.5 and 4 s now separates two rungs.
+- **`youtube-helper subtitles` fails when it writes nothing.** A refused download printed `{}` and exited 0, so a script took it for success. It now exits 1 with "no subtitles were written".
 
 ## [2.8.0] - 2026-12-07
 

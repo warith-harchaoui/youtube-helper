@@ -29,6 +29,8 @@ from __future__ import annotations
 import glob
 import logging
 import os
+import random
+import time
 from collections.abc import Callable, Sequence
 from typing import Any
 
@@ -372,6 +374,10 @@ def _ytdlp_option_variants(options: dict) -> list[tuple[str, dict]]:
     return variants
 
 
+_FALLBACK_PAUSE_S = (1.5, 4.0)
+"""Seconds, drawn at random, between two fallback rungs against the same server."""
+
+
 def _run_ytdlp(
     options: dict,
     action: Callable[[yt_dlp.YoutubeDL], Any],
@@ -434,6 +440,9 @@ def _run_ytdlp(
             if attempt + 1 < len(variants):
                 next_label = variants[attempt + 1][0]
                 logger.info(f"yt-dlp failed with {label}; retrying with {next_label}")
+                # Each rung is a fresh request to the same server: back to back, they
+                # read as a burst and turn one refusal into a ban.
+                time.sleep(random.uniform(*_FALLBACK_PAUSE_S))
     raise last_error
 
 
