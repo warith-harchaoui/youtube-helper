@@ -50,28 +50,17 @@ api = [
     "uvicorn>=0.30,<1",
     "python-multipart>=0.0.9,<1",
 ]
-# MCP surface (youtube_helper.mcp) — fastapi-mcp wraps the FastAPI app, so it
+# MCP surface (youtube_helper.mcp) — fastmcp wraps the FastAPI app, so it
 # needs the api extra's runtime deps too.
 mcp = [
     "youtube-helper[api]",
-    "fastapi-mcp>=0.3,<1",
-    # Cap the MCP SDK below 2.0: fastapi-mcp 0.4.0 declares only `mcp>=1.12`
-    # (no upper bound), but mcp 2.0.0 changed the low-level `Server.__init__`
-    # signature and breaks fastapi-mcp at import. Pin to the 1.x line until
-    # fastapi-mcp ships a 2.x-compatible release (same issue hit md2star).
-    "mcp>=1.12,<2",
+    "fastmcp>=3.4,<4; python_version < '3.11'",
+    "fastmcp>=4.0,<5; python_version >= '3.11'",
 ]
 # `dev` keeps the bar low for CI — pytest + httpx (for FastAPI TestClient)
 # + the mcp stack so that surface is actually exercised on every push.
 # click is not listed: it is a core dependency now.
-dev = [
-    "pytest>=8", "pytest-timeout>=2.3",
-    "httpx>=0.27",
-    "fastapi>=0.111,<1",
-    "python-multipart>=0.0.9,<1",
-    "fastapi-mcp>=0.3,<1",
-    "mcp>=1.12,<2",
-]
+dev = ["pytest>=8", "pytest-timeout>=2.3", "httpx>=0.27", "fastapi>=0.111,<1", "python-multipart>=0.0.9,<1", "fastmcp>=3.4,<4; python_version < '3.11'", "fastmcp>=4.0,<5; python_version >= '3.11'"]
 
 [project.scripts]
 # The command line (click). One CLI, no suffixed twin.
