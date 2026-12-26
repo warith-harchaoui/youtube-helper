@@ -9,7 +9,7 @@
 # Suite pins are kept in lock-step with their release tags below.
 
 # --- Suite dependencies ---------------------------------------------------
-os-helper>=2.6.0,<5
+os-helper>=4.3.0,<5
 audio-helper>=2.0.0,<3
 video-helper>=2.0.0,<3
 # --- Core runtime ---------------------------------------------------------

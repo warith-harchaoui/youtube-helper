@@ -39,6 +39,7 @@ import json
 import sys
 
 import click
+import os_helper as osh
 
 # The same functions the library exposes — the CLI is a thin shell over them,
 # never a second implementation.
@@ -421,19 +422,6 @@ def ytdlp_version(min_version: str | None) -> None:
     click.echo(ensure_recent_ytdlp(min_version=min_version))
 
 
-def _console_never_refuses_a_character() -> None:
-    """Print ``?`` for a character the console cannot encode, instead of crashing.
-
-    Redirected on Windows (``--help > help.txt``, a CI log), stdout takes the
-    legacy code page, cp1252, which has neither ⭐️ nor →: the last line of the
-    help killed the command. ``errors="replace"`` leaves every other character
-    as it is.
-    """
-    for stream in (sys.stdout, sys.stderr):
-        if hasattr(stream, "reconfigure"):
-            stream.reconfigure(errors="replace")
-
-
 def main() -> None:
     """Console entry point (``youtube-helper``).
 
@@ -447,7 +435,7 @@ def main() -> None:
     ``SystemExit``, a ``BaseException`` this does not catch, so it passes
     through untouched.
     """
-    _console_never_refuses_a_character()
+    osh.console_never_refuses_a_character()
     try:
         cli()
     except Exception as err:  # noqa: BLE001 — last resort: see docstring
