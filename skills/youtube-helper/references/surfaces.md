@@ -65,7 +65,7 @@ surfaces cannot drift and one process serves both doors.
 Register it with Claude Code:
 
 ```bash
-claude mcp add youtube-helper --transport http http://127.0.0.1:8000/mcp
+claude mcp add youtube-helper --transport http http://127.0.0.1:8004/mcp
 ```
 
 ## 5. Browser GUI (`[api]`)
