@@ -247,7 +247,10 @@ def default_ytdlp_options(
         "progress_hooks": [lambda _d: None],
         "debug_printtraffic": verbosity == 3,
         "include_ads": False,
-        "forceurl": verbosity < 2,
+        # Never print the final media URL: yt-dlp wrote the signed googlevideo
+        # address (about 1,200 characters, the caller's IP inside) on every
+        # download attempt. resolve_direct_url() reads it from extract_info.
+        "forceurl": False,
         "overwrites": overwrites,
         # See _ALLOW_LOSSY_FRAGMENTS: a fragmented download that loses fragments must raise,
         # not silently return a shorter file.

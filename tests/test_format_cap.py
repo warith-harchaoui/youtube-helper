@@ -60,7 +60,9 @@ def test_environment_supplies_the_cap_when_the_caller_does_not(monkeypatch: pyte
 
 def test_an_explicit_cap_beats_the_environment(monkeypatch: pytest.MonkeyPatch):
     monkeypatch.setattr(m, "_MAX_HEIGHT", "480")
-    assert m.default_ytdlp_options(video=True, max_height=720)["format"] == m.height_capped_format(720)
+    assert m.default_ytdlp_options(video=True, max_height=720)["format"] == m.height_capped_format(
+        720
+    )
 
 
 def test_player_clients_reach_the_youtube_extractor_args():
@@ -85,6 +87,7 @@ def test_audio_does_not_ask_for_an_mp4_merge():
 # --- silent truncation ------------------------------------------------------------------
 # Regression cover for the 2026 corpus incident: seven episodes transcribed and reported on
 # partial video, one at 12 % of its runtime, with no warning anywhere.
+
 
 def test_lossy_fragmented_downloads_fail_instead_of_shortening_the_file():
     """yt-dlp defaults to skipping fragments it cannot fetch; that is how the loss hid.
@@ -112,6 +115,7 @@ def test_lossy_fragments_can_be_re_enabled(monkeypatch: pytest.MonkeyPatch):
 # Regression cover for the suite audit: a caption fetch sat at 0 % CPU for nine minutes with
 # its sockets in CLOSE_WAIT, twice, and had to be killed. yt-dlp inherits Python's default
 # socket timeout, which is no timeout at all.
+
 
 def test_downloads_cannot_block_forever_on_a_half_closed_socket():
     """Every yt-dlp read must be bounded, or the remote decides how long we wait."""
@@ -171,3 +175,11 @@ def test_an_explicit_socket_timeout_is_not_overridden():
 
     m._run_ytdlp({"socket_timeout": 7}, action)
     assert seen["socket_timeout"] == 7
+
+
+def test_the_options_never_print_the_media_url():
+    """yt-dlp printed the signed googlevideo URL, the caller's IP inside, on
+    every download attempt (DX review, 2026-12-26)."""
+    from youtube_helper.main import default_ytdlp_options
+
+    assert default_ytdlp_options()["forceurl"] is False

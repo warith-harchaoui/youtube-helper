@@ -112,7 +112,11 @@ pip install -e ".[api]"
 ## Prise en main rapide
 
 Sonder les métadonnées d'une URL sans rien télécharger, récupérer la vidéo,
-puis en extraire la seule piste audio :
+puis en extraire la seule piste audio. Si YouTube répond « Sign in to confirm you're not a bot », laissez yt-dlp lire d'abord la session YouTube d'un navigateur (le quatrième barreau de l'échelle plus bas) :
+
+```bash
+export YOUTUBE_HELPER_COOKIES_FROM_BROWSER=firefox   # ou chrome, edge, brave, safari…
+```
 
 ```python
 import os

@@ -112,7 +112,11 @@ pip install -e ".[api]"
 ## Quick start
 
 Probe a URL's metadata without downloading anything, fetch the video, then
-pull its audio track on its own:
+pull its audio track on its own. If YouTube answers "Sign in to confirm you're not a bot", let yt-dlp read a browser's YouTube session first (the fourth rung of the ladder below):
+
+```bash
+export YOUTUBE_HELPER_COOKIES_FROM_BROWSER=firefox   # or chrome, edge, brave, safari…
+```
 
 ```python
 import os
