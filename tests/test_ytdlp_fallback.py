@@ -351,3 +351,47 @@ def test_run_ytdlp_pauses_between_rungs(monkeypatch: pytest.MonkeyPatch):
     m._run_ytdlp(m.default_ytdlp_options(), _counting_action(fail_count=2))
     assert len(pauses) == 2
     assert all(1.5 <= p <= 4.0 for p in pauses)
+
+
+def test_a_browser_named_for_one_call_adds_the_cookies_rung():
+    """podcast-helper passes cookies_from_browser per call, without the environment variable."""
+    labels = [
+        label
+        for label, _ in m._ytdlp_option_variants(
+            m.default_ytdlp_options(), cookies_from_browser="firefox"
+        )
+    ]
+    assert "cookies from firefox" in labels
+    assert labels.index("cookies from firefox") < labels.index("Tor")
+
+
+def test_the_browser_named_for_one_call_wins_over_the_environment(
+    monkeypatch: pytest.MonkeyPatch,
+):
+    monkeypatch.setattr(m, "_COOKIES_FROM_BROWSER", "chrome")
+    base = m.default_ytdlp_options()
+
+    named = [label for label, _ in m._ytdlp_option_variants(base, cookies_from_browser="safari")]
+    assert "cookies from safari" in named
+    assert "cookies from chrome" not in named
+
+    # None keeps the environment; an empty string drops the rung for this call.
+    kept = [label for label, _ in m._ytdlp_option_variants(base)]
+    assert "cookies from chrome" in kept
+    dropped = [label for label, _ in m._ytdlp_option_variants(base, cookies_from_browser="")]
+    assert not any(label.startswith("cookies from") for label in dropped)
+
+
+def test_run_ytdlp_reaches_the_cookies_rung_named_for_the_call(
+    monkeypatch: pytest.MonkeyPatch,
+):
+    base = m.default_ytdlp_options()
+    labels = [label for label, _ in m._ytdlp_option_variants(base, cookies_from_browser="firefox")]
+    rung = labels.index("cookies from firefox")
+    seen_opts: list = []
+    monkeypatch.setattr(m.yt_dlp, "YoutubeDL", _fake_ydl_class(seen_opts, rung))
+
+    result = m._run_ytdlp(base, _counting_action(fail_count=rung), cookies_from_browser="firefox")
+
+    assert result == "success"
+    assert seen_opts[-1]["cookiesfrombrowser"] == ("firefox",)

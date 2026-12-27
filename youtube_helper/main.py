@@ -322,14 +322,17 @@ def default_ytdlp_options(
     return options
 
 
-def _ytdlp_option_variants(options: dict) -> list[tuple[str, dict]]:
+def _ytdlp_option_variants(
+    options: dict, *, cookies_from_browser: str | None = None
+) -> list[tuple[str, dict]]:
     """
     Build the ordered list of yt-dlp option variants to try in turn.
 
     1. the caller's options as-is
     2. the same options with a fully-populated browser User-Agent
     3. the same again, with cookies pulled from a local browser profile
-       (only when :data:`_COOKIES_FROM_BROWSER` is set — see its docstring)
+       (only when a browser is named: ``cookies_from_browser`` for this call,
+       else :data:`_COOKIES_FROM_BROWSER`; an empty string turns the rung off)
     4. the same again, routed through a local Tor SOCKS proxy
 
     These are the default fallback mechanisms used whenever the normal approach gets
@@ -368,9 +371,11 @@ def _ytdlp_option_variants(options: dict) -> list[tuple[str, dict]]:
                 )
             )
 
-    if _COOKIES_FROM_BROWSER:
-        with_cookies = {**with_browser_ua, "cookiesfrombrowser": (_COOKIES_FROM_BROWSER,)}
-        variants.append((f"cookies from {_COOKIES_FROM_BROWSER}", with_cookies))
+    browser = _COOKIES_FROM_BROWSER if cookies_from_browser is None else cookies_from_browser
+    browser = browser.strip()
+    if browser:
+        with_cookies = {**with_browser_ua, "cookiesfrombrowser": (browser,)}
+        variants.append((f"cookies from {browser}", with_cookies))
 
     variants.append(("Tor", {**with_browser_ua, "proxy": _TOR_PROXY}))
 
@@ -386,6 +391,7 @@ def _run_ytdlp(
     action: Callable[[yt_dlp.YoutubeDL], Any],
     *,
     on_attempt_start: Callable[[], None] | None = None,
+    cookies_from_browser: str | None = None,
 ) -> Any:
     """
     Run a yt-dlp action, falling back to a browser User-Agent then to Tor on failure.
@@ -405,6 +411,10 @@ def _run_ytdlp(
         picked up by the caller's own post-download file glob instead of the
         actual result. Metadata-only callers, which write nothing to disk,
         can omit it.
+    cookies_from_browser : str or None, optional
+        Browser whose cookies the cookies rung borrows, for this call only.
+        None keeps ``YOUTUBE_HELPER_COOKIES_FROM_BROWSER``; an empty string
+        drops the rung.
 
     Returns
     -------
@@ -431,7 +441,7 @@ def _run_ytdlp(
     options = {**options}
     options.setdefault("socket_timeout", _SOCKET_TIMEOUT)
 
-    variants = _ytdlp_option_variants(options)
+    variants = _ytdlp_option_variants(options, cookies_from_browser=cookies_from_browser)
     for attempt, (label, opts) in enumerate(variants):
         if on_attempt_start is not None:
             on_attempt_start()

@@ -72,6 +72,10 @@ class DirectMediaURL(TypedDict):
         site only offers video-only streams, which is now YouTube's normal
         answer. Callers needing both tracks resolve a second URL with
         ``prefer="audio"`` and let ffmpeg take one input from each.
+    extractor : str
+        The yt-dlp extractor that answered, lower-cased (``"youtube"``,
+        ``"soundcloud"``, …). ``"generic"`` means the input URL already
+        pointed at a media file, which yt-dlp handed back as it was.
     """
 
     url: str
@@ -79,6 +83,7 @@ class DirectMediaURL(TypedDict):
     is_live: bool
     headers: dict[str, str]
     has_audio: bool
+    extractor: str
 
 
 def resolve_direct_url(
@@ -86,6 +91,7 @@ def resolve_direct_url(
     *,
     prefer: Literal["audio", "video"] = "audio",
     live: Literal["auto", "force_live", "force_vod"] = "auto",
+    cookies_from_browser: str | None = None,
 ) -> DirectMediaURL:
     """Resolve ``url`` to a direct, ffmpeg-readable media URL.
 
@@ -108,6 +114,11 @@ def resolve_direct_url(
         ``"auto"`` propagates whatever the info dict says (the usual
         case). The other two override — handy for testing or when the
         site mislabels a stream.
+    cookies_from_browser : str or None
+        Browser (``"firefox"``, ``"chrome"``, ``"safari"``…) whose YouTube
+        session the cookies rung of the retry chain borrows, for this call
+        only. None keeps ``YOUTUBE_HELPER_COOKIES_FROM_BROWSER``; an empty
+        string drops the rung.
 
     Returns
     -------
@@ -152,7 +163,11 @@ def resolve_direct_url(
         "hls_prefer_native": False,
     }
 
-    info = _run_ytdlp(ydl_opts, lambda ydl: ydl.extract_info(url, download=False))
+    info = _run_ytdlp(
+        ydl_opts,
+        lambda ydl: ydl.extract_info(url, download=False),
+        cookies_from_browser=cookies_from_browser,
+    )
 
     if info is None:
         raise RuntimeError(f"yt-dlp could not extract info for URL: {url!r}")
@@ -213,6 +228,7 @@ def resolve_direct_url(
         "is_live": is_live,
         "headers": headers,
         "has_audio": has_audio,
+        "extractor": (info.get("extractor") or "").lower(),
     }
 
 

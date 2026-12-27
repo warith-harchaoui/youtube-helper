@@ -7,6 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- **`resolve_direct_url()` takes `cookies_from_browser`, keyword-only.** The browser it names feeds the cookies rung of the retry chain for that call alone. Left out, the call reads `YOUTUBE_HELPER_COOKIES_FROM_BROWSER` as before. An empty string drops the rung. podcast-helper passes its own `cookies_from_browser` this way.
+- **The result of `resolve_direct_url()` names the yt-dlp extractor.** A new `extractor` key holds it in lower case (`youtube`, `soundcloud`…). `generic` means the URL already pointed at a media file.
+
 ### Changed
 
 - **The quick start answers "Sign in to confirm you're not a bot".** It names `YOUTUBE_HELPER_COOKIES_FROM_BROWSER` (`firefox`, `chrome`, `safari`…), which lets yt-dlp read a browser's YouTube session, the fourth rung of the fallback ladder.
