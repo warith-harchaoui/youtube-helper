@@ -7,11 +7,21 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+
+- **The quick start answers "Sign in to confirm you're not a bot".** It names `YOUTUBE_HELPER_COOKIES_FROM_BROWSER` (`firefox`, `chrome`, `safari`…), which lets yt-dlp read a browser's YouTube session, the fourth rung of the fallback ladder.
+- **`youtube-helper-mcp` listens on port 8004 by default, instead of 8000.** Nine bricks of the suite shared port 8000, so no two of them ran side by side. The suite's Code Mode gateway, one MCP endpoint in front of every running brick, found none of them to reach. `--port` and `YOUTUBE_HELPER_PORT` choose another port as before.
+- **The Windows console fix comes from os-helper.** The cp1252 fix of the previous release now calls os-helper's `console_never_refuses_a_character()` in place of a local copy of that function. os-helper 4.3.0 is the new minimum.
+- **os-helper's `Catalog.render_page` draws the GUI page.** `render_gui` delegates to it. The page is identical to the byte, in French, in English and in an unknown language.
+- **The MCP (Model Context Protocol) surface runs on FastMCP.** Installing the `[mcp]` extra now pulls `fastmcp` in place of `fastapi-mcp` and its `mcp<2` cap, which clashed with every package needing version 2 of the `mcp` library. Python 3.11 and later get fastmcp 4, built on `mcp` 2.x, while Python 3.10 gets fastmcp 3, which stays on `mcp` 1.x. Every HTTP route is published as a tool at the same `/mcp` path, as before.
+
 ### Fixed
 
 - **Subtitles no longer come back as HTTP 429.** Without curl_cffi, yt-dlp cannot present itself as a real browser, so YouTube refused every subtitle download, the first one included. The dependency is now `yt-dlp[curl-cffi]`, in pyproject.toml and requirements.txt. `ytdlp-version` warns when curl_cffi is missing. Two tests check the warning without the network.
 - **No burst of requests after a refusal.** The fallback ladder (browser User-Agent, other clients, cookies, Tor) fired its rungs back to back: one subtitle refused by YouTube cost five requests in a few seconds. A pause drawn between 1.5 and 4 s now separates two rungs.
 - **`youtube-helper subtitles` fails when it writes nothing.** A refused download printed `{}` and exited 0, so a script took it for success. It now exits 1 with "no subtitles were written".
+- **yt-dlp no longer prints the final media URL.** Below verbosity 2 it wrote the signed googlevideo address (about 1,200 characters, with the caller's IP in it) on every download attempt. `resolve_direct_url()` returns it as before.
+- **`youtube-helper-mcp` without its extra prints one line.** A missing extra ended in a traceback that buried the install command. The command, `--help` included, now prints that command (`pip install "youtube-helper[mcp]"`) on one line and exits 1. A library import of the module raises `ImportError` as before.
 
 ## [2.8.0] - 2026-12-07
 

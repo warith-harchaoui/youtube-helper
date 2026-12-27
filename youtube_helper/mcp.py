@@ -7,7 +7,7 @@ URLs, browsing stream catalogs, downloading video/audio/thumbnails/subtitles,
 and pulling no-API engagement metadata (channel/video/comments) across
 YouTube, Vimeo, DailyMotion, Twitch VOD, SoundCloud, and any yt-dlp-supported
 source — as first-class tools. Uses `fastmcp`
-(https://github.com/tadata-org/fastmcp): one wrapper publishes the whole
+(https://github.com/PrefectHQ/fastmcp): one wrapper publishes the whole
 existing HTTP surface, so the routes are never duplicated.
 
 Install the extra to pull in ``fastmcp``::
