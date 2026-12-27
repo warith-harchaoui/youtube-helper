@@ -244,7 +244,7 @@ def default_ytdlp_options(
         "quiet": verbosity == 0,
         "no_warnings": verbosity < 2,
         "verbose": verbosity >= 2,
-        "progress_hooks": [lambda d: None],
+        "progress_hooks": [lambda _d: None],
         "debug_printtraffic": verbosity == 3,
         "include_ads": False,
         "forceurl": verbosity < 2,
