@@ -77,10 +77,11 @@ or less, a `/shorts/` URL, or a `#shorts` tag.
 ## Output contract
 
 - Download commands print the path they wrote.
-- Every probing command prints JSON already (indented, UTF-8 kept as-is), so
-  there is nothing to switch on: pipe it straight into `jq`.
-- `valid` prints `true` / `false`; it exits `0` on `true` and `1` on `false`, so
-  the exit code alone is usable in a shell test.
+- Every probing command prints one JSON envelope already (indented, UTF-8 kept
+  as-is), `{"ok", "data", "error"}`, with the answer under `data`:
+  `jq -r .data.url`. A failure sets `ok` to false and names the exception.
+- `valid` prints `true` / `false`. It exits `0` on `true`, `1` on `false` and
+  `2` when the check could not run, as `grep` does.
 - A library error is printed as a single `Error: …` line on stderr with exit
   `1` — never a Python traceback.
 - Failures are logged through `os_helper`; partial downloads are removed

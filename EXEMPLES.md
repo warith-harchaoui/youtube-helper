@@ -362,17 +362,19 @@ youtube-helper comments       --url ... --max 50 --cookies-from-browser firefox
 youtube-helper ytdlp-version  --min-version 2024.12.23
 ```
 
-Tout ce qui lit, plutôt que de télécharger, écrit du JSON sur stdout : la
-sortie se branche donc directement sur `jq`.
+Toute commande qui lit sans télécharger écrit sur stdout une enveloppe JSON à
+trois clés, `ok`, `data` et `error`. La réponse se trouve sous `data`.
 
 ```bash
-youtube-helper pick-stream --url "$URL" --prefer-codec h264 | jq -r .url
+youtube-helper pick-stream --url "$URL" --prefer-codec h264 | jq -r .data.url
 ```
 
-`valid` encode aussi sa réponse dans le code de sortie (`0` valide, `1` non),
-ce qui en fait une garde utilisable en shell. Une erreur de la bibliothèque
-devient un `Error: ...` d'une ligne sur stderr, plus un code 1, jamais une
-trace Python.
+`valid` encode aussi sa réponse dans le code de sortie, comme `grep`. Il sort
+en `0` pour une adresse que yt-dlp sait lire, en `1` pour une autre et en `2`
+quand la vérification elle-même a échoué. C'est donc une garde utilisable en
+shell. Une erreur de la bibliothèque devient un `Error: ...` d'une ligne sur
+stderr, plus un code 1, jamais une trace Python. Quand du JSON était demandé,
+`ok` passe à faux et `error` nomme l'exception.
 
 Deux invocations ne demandent aucun réseau : de quoi vérifier votre
 installation tout de suite. `ytdlp-version` annonce le yt-dlp réellement

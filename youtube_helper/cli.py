@@ -35,7 +35,6 @@ Warith Harchaoui, Ph.D. — https://linkedin.com/in/warith-harchaoui/
 
 from __future__ import annotations
 
-import json
 import sys
 
 import click
@@ -51,6 +50,7 @@ from . import (
     download_video,
     engagement_batch,
     ensure_recent_ytdlp,
+    envelope,
     is_valid_video_url,
     list_video_streams,
     pick_video_stream,
@@ -61,18 +61,34 @@ from . import (
     video_url_meta_data,
 )
 
-
-def _dumps(obj: object) -> str:
-    """JSON-encode with a safe default so odd yt-dlp types (bytes, sets) still print."""
-    return json.dumps(obj, indent=2, default=str, ensure_ascii=False)
-
-
 # ---------------------------------------------------------------------------
 # Top-level group
 # ---------------------------------------------------------------------------
 
 
+class _Group(envelope.Group):
+    """The command group: one JSON envelope, one error line (see envelope)."""
+
+    json_by_default = frozenset(
+        {
+            "metadata",
+            "resolve",
+            "list-streams",
+            "pick-stream",
+            "channel-info",
+            "channel-videos",
+            "engagement",
+            "engagement-batch",
+            "subtitles",
+            "comments",
+        }
+    )
+    # valid answers yes (0) or no (1); a check that could not run exits 2.
+    exit_codes_on_failure = {"valid": 2}
+
+
 @click.group(
+    cls=_Group,
     epilog="⭐️ on GitHub: https://github.com/warith-harchaoui/youtube-helper",
     context_settings={"help_option_names": ["-h", "--help"], "max_content_width": 100},
 )
@@ -101,7 +117,7 @@ def cli() -> None:
 @click.option("--url", required=True, help="Video URL.")
 def metadata(url: str) -> None:
     """Dump yt-dlp metadata for a video URL as JSON."""
-    click.echo(_dumps(video_url_meta_data(url)))
+    envelope.emit(video_url_meta_data(url))
 
 
 # ---------------------------------------------------------------------------
@@ -187,7 +203,7 @@ def thumbnail(url: str, output: str | None) -> None:
 )
 def resolve(url: str, prefer: str, live: str) -> None:
     """Resolve a URL to a direct ffmpeg-ready media URL (audio or video)."""
-    click.echo(_dumps(resolve_direct_url(url=url, prefer=prefer, live=live)))
+    envelope.emit(resolve_direct_url(url=url, prefer=prefer, live=live))
 
 
 # ---------------------------------------------------------------------------
@@ -213,15 +229,13 @@ def list_streams(
     verbose: bool,
 ) -> None:
     """List every video format yt-dlp finds for a URL."""
-    click.echo(
-        _dumps(
-            list_video_streams(
-                url=url,
-                include_video_only=include_video_only,
-                include_combined=include_combined,
-                cookies_from_browser=cookies_from_browser,
-                verbose=verbose,
-            )
+    envelope.emit(
+        list_video_streams(
+            url=url,
+            include_video_only=include_video_only,
+            include_combined=include_combined,
+            cookies_from_browser=cookies_from_browser,
+            verbose=verbose,
         )
     )
 
@@ -253,19 +267,17 @@ def pick_stream(
     verbose: bool,
 ) -> None:
     """Pick one best video stream matching the given constraints."""
-    click.echo(
-        _dumps(
-            pick_video_stream(
-                url=url,
-                prefer_codec=prefer_codec,
-                prefer_format=prefer_format,
-                max_fps=max_fps,
-                language=language,
-                include_video_only=include_video_only,
-                include_combined=include_combined,
-                cookies_from_browser=cookies_from_browser,
-                verbose=verbose,
-            )
+    envelope.emit(
+        pick_video_stream(
+            url=url,
+            prefer_codec=prefer_codec,
+            prefer_format=prefer_format,
+            max_fps=max_fps,
+            language=language,
+            include_video_only=include_video_only,
+            include_combined=include_combined,
+            cookies_from_browser=cookies_from_browser,
+            verbose=verbose,
         )
     )
 
@@ -280,7 +292,7 @@ def pick_stream(
 @click.option("--verbose", is_flag=True, default=False)
 def channel_info_cmd(url: str, verbose: bool) -> None:
     """Channel-level snapshot (subs, total views, video count)."""
-    click.echo(_dumps(channel_info(url=url, verbose=verbose)))
+    envelope.emit(channel_info(url=url, verbose=verbose))
 
 
 # ---------------------------------------------------------------------------
@@ -302,15 +314,13 @@ def channel_videos_cmd(
     verbose: bool,
 ) -> None:
     """List channel videos with normalised engagement metadata."""
-    click.echo(
-        _dumps(
-            channel_videos(
-                url=url,
-                max_videos=max_videos,
-                include_shorts=include_shorts,
-                include_lives=include_lives,
-                verbose=verbose,
-            )
+    envelope.emit(
+        channel_videos(
+            url=url,
+            max_videos=max_videos,
+            include_shorts=include_shorts,
+            include_lives=include_lives,
+            verbose=verbose,
         )
     )
 
@@ -325,7 +335,7 @@ def channel_videos_cmd(
 @click.option("--verbose", is_flag=True, default=False)
 def engagement(url: str, verbose: bool) -> None:
     """Single-video engagement snapshot."""
-    click.echo(_dumps(video_engagement(url=url, verbose=verbose)))
+    envelope.emit(video_engagement(url=url, verbose=verbose))
 
 
 # ---------------------------------------------------------------------------
@@ -338,7 +348,7 @@ def engagement(url: str, verbose: bool) -> None:
 @click.option("--verbose", is_flag=True, default=False)
 def engagement_batch_cmd(urls: tuple[str, ...], verbose: bool) -> None:
     """Multi-URL engagement snapshot (tolerant of dead entries)."""
-    click.echo(_dumps(engagement_batch(urls=list(urls), verbose=verbose)))
+    envelope.emit(engagement_batch(urls=list(urls), verbose=verbose))
 
 
 # ---------------------------------------------------------------------------
@@ -376,10 +386,10 @@ def subtitles(
         auto_only=auto_only,
         verbose=verbose,
     )
-    click.echo(_dumps(found))
     if not found:
         # A refused download (HTTP 429) leaves no file: a script must see it failed.
         raise click.ClickException("no subtitles were written")
+    envelope.emit(found)
 
 
 # ---------------------------------------------------------------------------
@@ -394,14 +404,12 @@ def subtitles(
 @click.option("--verbose", is_flag=True, default=False)
 def comments(url: str, max_count: int, cookies_from_browser: str | None, verbose: bool) -> None:
     """Fetch top comments for a video."""
-    click.echo(
-        _dumps(
-            video_comments(
-                url=url,
-                max_count=max_count,
-                cookies_from_browser=cookies_from_browser,
-                verbose=verbose,
-            )
+    envelope.emit(
+        video_comments(
+            url=url,
+            max_count=max_count,
+            cookies_from_browser=cookies_from_browser,
+            verbose=verbose,
         )
     )
 

@@ -7,6 +7,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed (breaking)
+
+- **The JSON commands print one envelope, `{"ok", "data", "error"}`.** `metadata`, `resolve`, `list-streams`, `pick-stream`, `channel-info`, `channel-videos`, `engagement`, `engagement-batch`, `subtitles` and `comments` move their answer under `data`. A failure sets `ok` to false and puts the exception type and its message in `error`. Read `.data.url` where a script read `.url`.
+- **`valid` exits 2 when the check could not run.** It exits 0 for a URL yt-dlp can handle and 1 for one it cannot, as before. A check that raised used to exit 1 too, so a script could not tell "not a video" from "the check crashed". A network failure that yt-dlp reports as "no metadata" still reads as `false`.
+
+### Fixed
+
+- **`subtitles` with nothing written prints one answer.** It printed an empty list on stdout, then failed. It now fails alone, with a failed envelope.
+
 ### Added
 
 - **`resolve_direct_url()` takes `cookies_from_browser`, keyword-only.** The browser it names feeds the cookies rung of the retry chain for that call alone. Left out, the call reads `YOUTUBE_HELPER_COOKIES_FROM_BROWSER` as before. An empty string drops the rung. podcast-helper passes its own `cookies_from_browser` this way.
