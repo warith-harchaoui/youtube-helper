@@ -356,6 +356,8 @@ def _extract_info_for_catalog(
         "quiet": not verbose,
         "no_warnings": not verbose,
         "extract_flat": False,
+        # --verbose output goes to stderr: stdout carries the JSON alone.
+        "logtostderr": True,
     }
     if cookies_from_browser:
         ydl_opts["cookiesfrombrowser"] = (cookies_from_browser,)

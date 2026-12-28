@@ -65,6 +65,8 @@ def _minimal_options(verbose: bool = False, **extra: Any) -> dict[str, Any]:
         "no_warnings": not verbose,
         "skip_download": True,
         "extract_flat": False,
+        # --verbose output goes to stderr: stdout carries the JSON alone.
+        "logtostderr": True,
         # Metadata calls need a bounded read just as much as downloads do: this is the
         # path that hung for nine minutes on a half-closed socket. See
         # :data:`youtube_helper.main._SOCKET_TIMEOUT`.
