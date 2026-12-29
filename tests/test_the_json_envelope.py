@@ -2,7 +2,7 @@
 Every JSON the CLI prints is one envelope, and ``valid`` answers like grep.
 
 The suite settled the contract on 2026-12-28 (see
-:mod:`youtube_helper.envelope`). Each JSON command prints ``{"ok", "data",
+:mod:`os_helper.envelope`). Each JSON command prints ``{"ok", "data",
 "error"}``. ``valid`` exits 0 for a playable URL, 1 for one that is not and 2
 when the check itself failed: an agent used to read "not a video" and "the
 check crashed" from the same exit 1. ``subtitles`` with nothing written used

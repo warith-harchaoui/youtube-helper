@@ -9,12 +9,12 @@
 # Suite pins are kept in lock-step with their release tags below.
 
 # --- Suite dependencies ---------------------------------------------------
-os-helper>=4.3.0,<5
-audio-helper>=2.0.0,<3
-video-helper>=2.0.0,<3
+os-helper>=4.4.0
+audio-helper>=2.0.0
+video-helper>=2.0.0
 # --- Core runtime ---------------------------------------------------------
-click>=8.1,<9
+click>=8.1
 yt-dlp[curl-cffi]>=2024.12.23
-ffmpeg-python>=0.2.0,<0.3.0
-pillow>=10,<12
-PySocks>=1.7,<2
+ffmpeg-python>=0.2.0
+pillow>=10
+PySocks>=1.7

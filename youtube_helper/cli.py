@@ -39,6 +39,7 @@ import sys
 
 import click
 import os_helper as osh
+from os_helper import envelope
 
 # The same functions the library exposes — the CLI is a thin shell over them,
 # never a second implementation.
@@ -50,7 +51,6 @@ from . import (
     download_video,
     engagement_batch,
     ensure_recent_ytdlp,
-    envelope,
     is_valid_video_url,
     list_video_streams,
     pick_video_stream,
