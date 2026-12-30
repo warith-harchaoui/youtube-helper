@@ -38,8 +38,6 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
 
-# os_helper is the suite-wide logging surface (osh.debug / warning / …),
-# used here instead of stdlib logging so verbosity stays centrally managed.
 import yt_dlp
 
 # Same normal -> browser-UA -> Tor fallback chain main.py's downloads use, for

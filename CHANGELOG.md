@@ -7,6 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+
+- **Warnings reach stderr with the name of their module.** `youtube-helper` and `youtube-helper-mcp` call `osh.init_logging` at WARNING level on stderr, so standard output keeps the JSON alone. The `--verbose` flag still drives yt-dlp only.
+- **The HTTP API makes and removes its temporary folders through os-helper.** A folder it fails to remove now leaves a warning in the log, where the old code dropped the error without a word.
+
 ## [2.9.0] - 2026-12-29
 
 ### Changed (breaking)

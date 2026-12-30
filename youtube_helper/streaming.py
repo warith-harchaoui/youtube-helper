@@ -33,8 +33,6 @@ from __future__ import annotations
 import logging
 from typing import Any, Literal, TypedDict
 
-# os_helper is the suite-wide logging surface (osh.info / warning / …),
-# used here instead of stdlib logging so verbosity stays centrally managed.
 # _run_ytdlp is main.py's browser-UA / cookies-from-browser / Tor retry
 # chain (see its docstring and the "Download resilience" README section).
 # Reused here rather than re-implemented so resolve_direct_url /
