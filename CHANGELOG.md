@@ -7,12 +7,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
-### Changed
-
-- **Warnings reach stderr with the name of their module.** `youtube-helper` and `youtube-helper-mcp` call `osh.init_logging` at WARNING level on stderr, so standard output keeps the JSON alone. The `--verbose` flag still drives yt-dlp only.
-- **The HTTP API makes and removes its temporary folders through os-helper.** A folder it fails to remove now leaves a warning in the log, where the old code dropped the error without a word.
-
-## [2.9.0] - 2026-12-29
+## [2.9.0] - 2026-12-31
 
 ### Changed (breaking)
 
@@ -30,6 +25,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- **Warnings reach stderr with the name of their module.** `youtube-helper` and `youtube-helper-mcp` call `osh.init_logging` at WARNING level on stderr, so standard output keeps the JSON alone. The `--verbose` flag still drives yt-dlp only.
+- **The HTTP API makes and removes its temporary folders through os-helper.** A folder it fails to remove now leaves a warning in the log, where the old code dropped the error without a word.
 - **Dependencies keep a floor only.** No requirement has an upper bound any more (`os-helper>=4.3.0` instead of `os-helper>=4.3.0,<5`). A cap published on PyPI stays frozen there, so each major of a sibling forced a release of this package before the two would install together.
 - **The JSON envelope comes from os-helper.** The command line builds on `os_helper.envelope` from os-helper 4.4.0, which replaces this package's own copy. What it prints stays the same.
 - **The quick start answers "Sign in to confirm you're not a bot".** It names `YOUTUBE_HELPER_COOKIES_FROM_BROWSER` (`firefox`, `chrome`, `safari`…), which lets yt-dlp read a browser's YouTube session, the fourth rung of the fallback ladder.
